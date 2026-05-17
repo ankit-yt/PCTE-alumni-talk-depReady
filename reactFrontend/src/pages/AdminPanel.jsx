@@ -13,89 +13,142 @@ import { logout } from "../api/auth.api";
 import { toast, Toaster } from "sonner";
 
 function AdminPanel() {
-  const navigate = useNavigate()
+  const navigate = useNavigate();
+  const dispatch = useDispatch();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [reFetch, setReFetch] = useState(false);
-  const dispatch = useDispatch();
-  useEffect(() => {
-    const handleResize = () => {
-      dispatch(setScreenWidth(window.innerWidth));
-    };
 
+  /* ── Resize listener ── */
+  useEffect(() => {
+    const handleResize = () => dispatch(setScreenWidth(window.innerWidth));
     window.addEventListener("resize", handleResize);
-    return () => {
-      window.removeEventListener("resize", handleResize);
-    };
+    return () => window.removeEventListener("resize", handleResize);
   }, [dispatch]);
 
+  /* ── Data fetch ── */
   useEffect(() => {
-    try {
-      console.log("fetching alumnia data");
-      const fetchAllAlumni = async () => {
-        const response = await getAllAlumni();
-        console.log(response.data);
-        dispatch(addAlumni(response.data));
-      };
-      fetchAllAlumni();
-      const fetchAllMeets = async () => {
-        const response = await getAllMeets();
-        dispatch(addMeets(response.data.data));
-      };
-      fetchAllMeets();
-    } catch (err) {
-      console.log(err);
-      toast.error("Something went wrong while fetching alumni data");
-    }
+    const fetchData = async () => {
+      try {
+        const [alumniRes, meetsRes] = await Promise.all([
+          getAllAlumni(),
+          getAllMeets(),
+        ]);
+        dispatch(addAlumni(alumniRes.data));
+        dispatch(addMeets(meetsRes.data.data));
+      } catch (err) {
+        console.error(err);
+        toast.error("Something went wrong while fetching data.");
+      }
+    };
+    fetchData();
   }, [dispatch, reFetch]);
 
-  const handleLogout = async()=>{
-      try{
-       await logout()
-        toast.success("Logout Successfully")
-        navigate("/auth")
-      }catch(err){
-        console.log(err)
-      }
-  }
+  /* ── Logout ── */
+  const handleLogout = async () => {
+    try {
+      await logout();
+      toast.success("Logged out successfully.");
+      navigate("/auth");
+    } catch (err) {
+      console.error(err);
+      toast.error("Logout failed. Please try again.");
+    }
+  };
 
   return (
-    <div className="flex w-full h-screen relative">
+    <div className="flex w-full h-screen bg-gray-50/50 relative overflow-hidden">
       <Toaster richColors position="top-right" />
-      <div className="lg:hidden fixed top-0 left-0 w-full bg-white shadow-md z-30 flex items-center p-4">
-        <button onClick={() => setSidebarOpen(true)}>
-          <Bars3Icon className="w-7 h-7 text-red-600" />
+
+      {/* ── Mobile top bar ── */}
+      <div className="lg:hidden fixed top-0 left-0 right-0 z-30 flex items-center gap-3 px-4 py-3 bg-white border-b border-red-100/60 shadow-sm">
+        <button
+          onClick={() => setSidebarOpen(true)}
+          className="w-8 h-8 flex items-center justify-center rounded-xl border border-gray-200
+                     text-gray-400 hover:text-red-500 hover:border-red-200 hover:bg-red-50 transition-all"
+        >
+          <Bars3Icon className="w-4 h-4" />
         </button>
-        <h1 className="ml-4 font-bold text-lg text-red-600">Alumni Talks</h1>
+        <div className="flex items-center gap-2">
+          <img
+            src="https://pcte.edu.in/assets/logo_new-ENJS16dS.png"
+            alt="Logo"
+            className="h-7 w-auto object-contain"
+          />
+          <h1 className="text-sm font-extrabold text-gray-800">
+            Alumni<span className="text-red-600"> Talk's</span>
+          </h1>
+        </div>
       </div>
 
-      <div
-        className={`fixed lg:static top-0 left-0 h-screen flex flex-col items-start 
-        bg-white border-r border-gray-200 px-4 py-6 transition-transform duration-300 z-40
-        ${sidebarOpen ? "translate-x-0" : "-translate-x-full"} lg:translate-x-0 
-        w-64`}
+      {/* ── Mobile sidebar overlay ── */}
+      {sidebarOpen && (
+        <div
+          className="fixed inset-0 z-30 bg-black/20 backdrop-blur-sm lg:hidden"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
+
+      {/* ── Sidebar ── */}
+      <aside
+        className={`
+          fixed lg:static top-0 left-0 h-screen z-40
+          w-60 flex flex-col
+          bg-white border-r border-red-100/60
+          shadow-[4px_0_20px_rgba(0,0,0,0.06)]
+          transition-transform duration-300 ease-in-out
+          ${sidebarOpen ? "translate-x-0" : "-translate-x-full"} lg:translate-x-0
+        `}
       >
-        <div className="w-full flex-col mb-8 px-2 flex items-center gap-3">
-          <div className="w-36  rounded-full  mr-4 text-white font-bold">
-            <img src="https://pcte.edu.in/wp-content/uploads/2025/04/Logo-1-28_4.png" alt="" />
-          </div>
-          <h1 className="text-lg font-extrabold text-gray-800"><span className="">Alumni</span><span className="text-red-700"> TALK's</span></h1>
+        {/* Brand */}
+        <div className="flex flex-col items-center gap-2 px-5 pt-6 pb-5 border-b border-red-50 shrink-0">
+          <img
+            src="https://pcte.edu.in/assets/logo_new-ENJS16dS.png"
+            alt="Logo"
+            className="h-12 w-auto object-contain"
+          />
+          <h1 className="text-[13px] font-extrabold text-gray-800 tracking-tight">
+            Alumni<span className="text-red-600"> Talk's</span>
+          </h1>
         </div>
 
-        <SidebarItem setSidebarOpen={setSidebarOpen} />
-        <div onClick={handleLogout} className="mt-auto px-5 hover:text-red-600 px-5 py-3"><CiLogout size={20} />
-</div>
+        {/* Nav */}
+        <div className="flex-1 overflow-y-auto no-scrollbar px-3 py-4">
+          <p className="text-[9px] font-bold uppercase tracking-widest text-gray-400 px-1 mb-2">
+            Navigation
+          </p>
+          <SidebarItem setSidebarOpen={setSidebarOpen} />
+        </div>
 
+        {/* Logout */}
+        <div className="shrink-0 px-3 pb-5 border-t border-red-50 pt-3">
+          <button
+            onClick={handleLogout}
+            className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl border border-transparent
+                       text-gray-500 hover:text-red-600 hover:bg-red-50 hover:border-red-100
+                       transition-all duration-200 group"
+          >
+            <div className="w-7 h-7 rounded-lg bg-gray-100 group-hover:bg-red-100 flex items-center justify-center transition-all">
+              <CiLogout size={15} className="group-hover:text-red-600 transition-colors" />
+            </div>
+            <span className="text-[12.5px] font-semibold">Logout</span>
+          </button>
+        </div>
+
+        {/* Mobile close button */}
         <button
           onClick={() => setSidebarOpen(false)}
-          className="absolute top-5 right-5 text-gray-500 lg:hidden"
+          className="absolute top-4 right-4 w-7 h-7 flex items-center justify-center rounded-full
+                     border border-gray-200 text-gray-400 hover:text-red-500 hover:border-red-200
+                     hover:bg-red-50 transition-all lg:hidden"
         >
-          <XMarkIcon className="w-6 h-6" />
+          <XMarkIcon className="w-4 h-4" />
         </button>
-      </div>
+      </aside>
 
-      <div className="flex-1 bg-[#f5f6fa] overflow-y-auto lg:ml-0 pt-14 lg:pt-0">
+      {/* ── Main content ── */}
+      <main className="flex-1 overflow-y-auto pt-14 lg:pt-0 min-w-0">
         <Outlet context={{ reFetch, setReFetch }} />
-      </div>
+      </main>
     </div>
   );
 }

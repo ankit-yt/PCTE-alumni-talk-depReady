@@ -1,322 +1,233 @@
-import React from "react";
-import MobileHeader from "./../MobileHeader";
-import ImageField from "./../ImageField";
-import { IoArrowBack, IoChevronBackOutline } from "react-icons/io5";
-import { IoAdd } from "react-icons/io5";
-import CareerTimelineInput from "./../../customInputFields/CareerTimelineInput";
-import AchievementInput from "../../customInputFields/AchievementInput";
+import React from "react"
+import MobileHeader from "./../MobileHeader"
+import ImageField from "./../ImageField"
+import { IoArrowBack, IoChevronBackOutline } from "react-icons/io5"
+import CareerTimelineInput from "./../../customInputFields/CareerTimelineInput"
+import AchievementInput from "../../customInputFields/AchievementInput"
+import MediaInputs from "../../customInputFields/MediaInputs"
 
-import MediaInputs from "../../customInputFields/MediaInputs";
-
-function Card2({
-  values,
-  setters,
-  handleSubmit,
-  handleUpdate,
-  handleImageChange,
-}) {
+function Card2({ values, setters, handleSubmit, handleUpdate, handleImageChange }) {
   const {
-    section,
-    Step,
-    careerTimeline,
-    achievement,
-    newAch,
-    isEditing,
-    previewURL,
-    inputFields,
-    mediaInputFields,
-    isVideoSelected,
-    isImagesSelected,
-    newClass,
-    classJoined,
-    isVideoUploaded,
-    isImagesUploaded,
-    videoRef,
-    imageRef,
-    
-  } = values;
+    section, Step, careerTimeline, achievement, newAch,
+    isEditing, previewURL, inputFields, mediaInputFields,
+    isVideoSelected, isImagesSelected, newClass, classJoined,
+    isVideoUploaded, isImagesUploaded, videoRef, imageRef,
+  } = values
 
   const {
-    setStep,
-    setAchievement,
-    setNewAch,
-    setProfilePic, // pass from parent so mobile upload can update photo
-    setIsImagesSelected,
-    setIsVideoSelected,
-    setNewClass,
-    setClassJoined,
-    setCareerTimeline,
-  } = setters;
-  console.log(section)
+    setStep, setAchievement, setNewAch, setProfilePic,
+    setIsImagesSelected, setIsVideoSelected, setNewClass,
+    setClassJoined, setCareerTimeline,
+  } = setters
 
-  const onMobileImageChange = (e) => {
-    if (handleImageChange) return handleImageChange(e);
-    const file = e.target.files?.[0];
-    if (file && setProfilePic) setProfilePic(file);
-  };
+  const onMobileImageChange = e => {
+    if (handleImageChange) return handleImageChange(e)
+    const file = e.target.files?.[0]
+    if (file && setProfilePic) setProfilePic(file)
+  }
 
-
-  const progressWidth = Step === 1 ? "50%" : "100%";
-
-  console.log("printing step number")
-  console.log(Step)
+  const progressWidth = Step === 1 ? "50%" : "100%"
+  const submitReady = isImagesUploaded && isVideoUploaded
 
   return (
-    <div
-      className="
-        w-full md:w-3/5 no-scrollbar h-full overflow-auto
-        px-0 md:p-8
-        bg-transparent md:bg-white
-        border-none md:border md:border-red-100
-        rounded-none md:rounded-3xl
-        md:shadow-[0_8px_30px_rgba(0,0,0,0.12)]
-        transition-all duration-300 ease-in-out
-      "
-    >
-      {/* mobile header */}
-      <MobileHeader
-        props={{ previewURL,section, isEditing, Step, setStep, progressWidth }}
-      />
+    <div className="w-full md:w-3/5 h-full overflow-auto no-scrollbar flex flex-col bg-white border border-red-100/70 rounded-2xl shadow-[0_4px_20px_rgba(0,0,0,0.07)]">
 
-      {/* desktop header */}
-      <h1 className="hidden md:block text-red-600 text-2xl font-extrabold mb-6 tracking-wide">
-        Bio & Other Details
-      </h1>
+      {/* Mobile header */}
+      <MobileHeader props={{ previewURL, section, isEditing, Step, setStep, progressWidth }} />
 
+      {/* Desktop header */}
+      <div className="hidden md:flex items-center justify-between px-5 pt-5 pb-4 border-b border-red-50">
+        <div>
+          <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400 mb-0.5">
+            {isEditing ? 'Editing Record' : 'New Record'}
+          </p>
+          <h2 className="text-sm font-semibold text-gray-800">
+            Bio & Details
+          </h2>
+        </div>
+
+        {/* Step indicator */}
+        <div className="flex items-center gap-1.5">
+          {['Basic Info', 'Career & Achievements'].map((label, i) => {
+            const num = i + 1
+            const isActive = Step === num
+            const isDone = Step > num
+            return (
+              <React.Fragment key={num}>
+                {i > 0 && (
+                  <div className={`w-6 h-px transition-colors ${isDone ? 'bg-red-400' : 'bg-gray-200'}`} />
+                )}
+                <button
+                  type="button"
+                  onClick={() => isDone && setStep(num)}
+                  className="flex items-center gap-1.5"
+                >
+                  <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-mono font-semibold transition-all
+                    ${isActive ? 'bg-red-600 text-white' : isDone ? 'bg-red-500 text-white' : 'bg-gray-100 text-gray-400'}`}>
+                    {isDone ? '✓' : num}
+                  </span>
+                  <span className={`text-[11px] font-medium transition-colors
+                    ${isActive ? 'text-gray-800' : isDone ? 'text-red-600' : 'text-gray-400'}`}>
+                    {label}
+                  </span>
+                </button>
+              </React.Fragment>
+            )
+          })}
+        </div>
+      </div>
+
+      {/* Form */}
       <form
         id="alumniForm"
         onSubmit={isEditing ? handleUpdate : handleSubmit}
-        className="space-y-6 pb-3 md:pb-0 px-4 md:px-0"
-        action="post"
+        className="flex-1 overflow-auto no-scrollbar px-5 py-4 space-y-5"
       >
+        {/* ── STEP 1 ── */}
         {Step === 1 && (
-          <div className="space-y-6">
-            {/* Mobile-only photo upload */}
-            {section === "AddAlumni" &&  <ImageField
-              previewURL={previewURL}
-              onMobileImageChange={onMobileImageChange}
-            />}
+          <div className="space-y-5">
+            {section === 'AddAlumni' && (
+              <ImageField previewURL={previewURL} onMobileImageChange={onMobileImageChange} />
+            )}
 
-            {/* Group: Basic Info */}
-            <div>
-              <h3 className="text-sm md:text-base font-semibold text-gray-900 mb-3">
-                Basic Information
-              </h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
-                {inputFields.map(
-                  ({ label, type, value, setter, required, options }, i) => (
-                    <div key={i} className="flex flex-col">
-                      <label className="text-xs md:text-sm text-gray-700 font-semibold mb-1 md:mb-2">
-                        {label}
-                      </label>
-
-                      {type === "select" ? (
-                        <select
-                          value={value}
-                          required={required}
-                          onChange={(e) => setter(e.target.value)}
-                          className="
-            rounded-xl md:rounded-full  bg-gray-50 border border-gray-300
-            px-3 md:px-4 py-2 md:py-3  text-sm md:text-base
-            focus:outline-none focus:ring-2 focus:ring-red-400
-            transition-all
-          "
-                        >
-                          <option value="">Select {label}</option>
-                          {options?.map((opt, idx) => (
-                            <option key={idx} value={opt}>
-                              {opt}
-                            </option>
-                          ))}
-                        </select>
-                      ) : (
-                        <input
-                          type={type}
-                          value={value}
-                          required={required}
-                          onChange={(e) => setter(e.target.value)}
-                          placeholder={`Enter ${label}`}
-                          className="
-            rounded-xl md:rounded-full bg-gray-50 border border-gray-300
-            px-3 md:px-4 py-2 md:py-3 text-sm md:text-base
-            focus:outline-none focus:ring-2 focus:ring-red-400
-            transition-all
-          "
-                        />
-                      )}
-                    </div>
-                  )
-                )}
-              </div>
-              {section === "planMeet" && (
-                <AchievementInput
-                  values={{
-                    newAch: newClass,
-                    achievement: classJoined,
-                    title: "Classes Joined",
-                    placeholder: "Add class",
-                  }}
-                  setters={{
-                    setNewAch: setNewClass,
-                    setAchievement: setClassJoined,
-                  }}
-                />
-              )}
+            {/* Section label */}
+            <div className="flex items-center gap-2">
+              <span className="text-[10px] font-bold uppercase tracking-widest text-gray-400">Basic Information</span>
+              <div className="flex-1 h-px bg-red-50" />
             </div>
 
-            <div className="hidden md:flex md:justify-end mt-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {inputFields.map(({ label, type, value, setter, required, options }, i) => (
+                <div key={i} className="flex flex-col gap-1">
+                  <label className="text-[10.5px] font-bold text-gray-400 uppercase tracking-wider flex items-center gap-1">
+                    {label}
+                    {required && <span className="text-red-500 text-[9px]">●</span>}
+                  </label>
+                  {type === 'select' ? (
+                    <select
+                      value={value}
+                      required={required}
+                      onChange={e => setter(e.target.value)}
+                      className="text-[12.5px] bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-gray-800 outline-none focus:border-red-300 focus:ring-2 focus:ring-red-200 focus:bg-white transition-all"
+                    >
+                      <option value="">Select {label}</option>
+                      {options?.map((opt, idx) => <option key={idx} value={opt}>{opt}</option>)}
+                    </select>
+                  ) : (
+                    <input
+                      type={type}
+                      value={value}
+                      required={required}
+                      onChange={e => setter(e.target.value)}
+                      placeholder={`${label}…`}
+                      className="text-[12.5px] bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-gray-800 placeholder-gray-400 outline-none focus:border-red-300 focus:ring-2 focus:ring-red-200 focus:bg-white transition-all"
+                    />
+                  )}
+                </div>
+              ))}
+            </div>
+
+            {section === 'planMeet' && (
+              <AchievementInput
+                values={{ newAch: newClass, achievement: classJoined, title: 'Classes Joined', placeholder: 'Add class' }}
+                setters={{ setNewAch: setNewClass, setAchievement: setClassJoined }}
+              />
+            )}
+
+            <div className="hidden md:flex justify-end pt-1">
               <button
-                onClick={() => {
-                  if(!(isImagesUploaded && isVideoUploaded)){
-                    setStep(2)
-                  }else{
-                    console.log("cj;lla")
-                    isEditing ? handleUpdate : handleSubmit
-                  }
-                }}
-                className="
-                  flex items-center gap-2 bg-gradient-to-r from-red-600 to-red-400
-                  hover:from-red-700 hover:to-red-500 text-white py-3 px-6
-                  rounded-full shadow-lg text-sm font-semibold tracking-wide
-                "
+                type="button"
+                onClick={() => { if (!submitReady) setStep(2) }}
+                className="flex items-center gap-2 bg-gradient-to-r from-red-600 to-red-400 hover:from-red-700 hover:to-red-500 text-white px-4 py-2 rounded-full text-[12px] font-semibold shadow-md transition-all"
               >
-                {(isImagesUploaded && isVideoUploaded) ? 'Submit' : 'Next'}
-                <svg
-                  className="w-4 h-4"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M9 5l7 7-7 7"
-                  />
+                {submitReady ? 'Submit' : 'Continue'}
+                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
                 </svg>
               </button>
             </div>
           </div>
         )}
 
-        {/* ===== STEP 2 ===== */}
-        {!(isVideoUploaded && isImagesUploaded ) && Step === 2 && (
-          <>
-            {section === "AddAlumni" && (
-              <CareerTimelineInput
-                careerTimeline={careerTimeline}
-                setCareerTimeline={setCareerTimeline}
-              />
+        {/* ── STEP 2 ── */}
+        {!submitReady && Step === 2 && (
+          <div className="space-y-5">
+            {section === 'AddAlumni' && (
+              <CareerTimelineInput careerTimeline={careerTimeline} setCareerTimeline={setCareerTimeline} />
             )}
-
-            {section === "AddAlumni" && (
+            {section === 'AddAlumni' && (
               <AchievementInput
-                values={{
-                  newAch,
-                  achievement,
-                  title: "Achievements",
-                  placeholder: "New Achievement",
-                }}
+                values={{ newAch, achievement, title: 'Achievements', placeholder: 'New achievement…' }}
                 setters={{ setNewAch, setAchievement }}
               />
             )}
-
-            {section === "planMeet" && (
+            {section === 'planMeet' && (
               <MediaInputs
                 mediaInputFields={mediaInputFields}
                 setters={{ setIsImagesSelected, setIsVideoSelected }}
-                values={{
-                  isImagesSelected,
-                  isVideoSelected,
-                  isImagesUploaded,
-                  isVideoUploaded,
-                  videoRef,
-                  imageRef,
-                }}
+                values={{ isImagesSelected, isVideoSelected, isImagesUploaded, isVideoUploaded, videoRef, imageRef }}
               />
             )}
 
-            {/* Desktop nav buttons */}
-            <div className="hidden md:flex justify-between mt-10">
+            <div className="hidden md:flex items-center justify-between pt-1">
               <button
                 type="button"
                 onClick={() => setStep(1)}
-                className="flex items-center gap-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium py-2 px-6 rounded-full shadow-sm"
+                className="flex items-center gap-1.5 text-[12px] font-medium text-gray-500 hover:text-gray-800 px-3 py-2 rounded-xl hover:bg-gray-50 border border-transparent hover:border-gray-200 transition-all"
               >
-                <IoChevronBackOutline /> Back
+                <IoChevronBackOutline size={13} /> Back
               </button>
               <button
+                type="submit"
                 onClick={isEditing ? handleUpdate : handleSubmit}
-                className="flex items-center gap-2 bg-gradient-to-r from-green-500 to-green-400 hover:from-green-600 hover:to-green-500 text-white font-medium py-2 px-6 rounded-full shadow-md"
+                className="flex items-center gap-2 bg-gradient-to-r from-green-500 to-emerald-400 hover:from-green-600 hover:to-emerald-500 text-white px-5 py-2 rounded-full text-[12px] font-semibold shadow-md transition-all"
               >
-                Submit 
+                Save Alumni
               </button>
             </div>
-          </>
+          </div>
         )}
       </form>
 
-      {/* ===== Mobile bottom action bar ===== */}
-      <div className="md:hidden  bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-red-100 px-4 py-3">
-        <div className="flex items-center justify-between">
-          {Step === 1 ? (
-            <>
-              <span className="text-[12px] text-gray-500">Step 1 of 2</span>
-              <button
-              
-                type="submit"
-                form="alumniForm"
-                onClick={(e) => {
-                  if(!(isImagesUploaded && isVideoUploaded)){
-                    
-                  e.preventDefault()
-                    setStep(2)
-                  }else{
-                    console.log("cj;lla")
-                    isEditing ? handleUpdate : handleSubmit
-                  }
-                }}
-                className="inline-flex items-center gap-2 bg-red-600 hover:bg-red-700 text-white py-2 px-4 rounded-lg text-sm font-semibold"
-              >
-               {(isImagesUploaded && isVideoUploaded) ? 'Submit' : 'Next'}
-                <svg
-                  className="w-4 h-4"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M9 5l7 7-7 7"
-                  />
-                </svg>
-              </button>
-            </>
-          ) : (
-            <>
-              <button
-                type="button"
-                onClick={() => setStep(1)}
-                className="inline-flex items-center gap-2 bg-gray-100 hover:bg-gray-200 text-gray-800 py-2 px-4 rounded-lg text-sm font-medium"
-              >
-                <IoArrowBack /> Back
-              </button>
-              <button
-                type="submit"
-                form="alumniForm"
-                className="inline-flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white py-2 px-4 rounded-lg text-sm font-semibold"
-                onClick={isEditing ? handleUpdate : handleSubmit}
-              >
-                 Submit
-              </button>
-            </>
-          )}
-        </div>
+      {/* ── Mobile footer bar ── */}
+      <div className="md:hidden border-t border-red-50 bg-white px-4 py-3 flex items-center justify-between">
+        {Step === 1 ? (
+          <>
+            <span className="text-[11px] text-gray-400 font-mono">Step 1 / 2</span>
+            <button
+              type="submit"
+              form="alumniForm"
+              onClick={e => { if (!submitReady) { e.preventDefault(); setStep(2) } }}
+              className="flex items-center gap-1.5 bg-gradient-to-r from-red-600 to-red-400 hover:from-red-700 hover:to-red-500 text-white px-4 py-2 rounded-xl text-[12px] font-semibold shadow-md transition-all"
+            >
+              {submitReady ? 'Submit' : 'Continue'}
+              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+          </>
+        ) : (
+          <>
+            <button
+              type="button"
+              onClick={() => setStep(1)}
+              className="flex items-center gap-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-2 rounded-xl text-[12px] font-medium transition-all"
+            >
+              <IoArrowBack size={13} /> Back
+            </button>
+            <button
+              type="submit"
+              form="alumniForm"
+              onClick={isEditing ? handleUpdate : handleSubmit}
+              className="flex items-center gap-2 bg-gradient-to-r from-green-500 to-emerald-400 hover:from-green-600 hover:to-emerald-500 text-white px-4 py-2 rounded-xl text-[12px] font-semibold shadow-md transition-all"
+            >
+              Save Alumni
+            </button>
+          </>
+        )}
       </div>
     </div>
-  );
+  )
 }
 
-export default Card2;
+export default Card2

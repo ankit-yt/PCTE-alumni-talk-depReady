@@ -55,7 +55,7 @@ function AuthPage() {
       <div className="w-full lg:w-1/2 flex flex-col justify-center px-8 sm:px-16 lg:px-24 py-16 bg-white">
         <div className="mb-7 flex flex-col justify-center items-center">
           <img onClick={()=>navigate("/")}
-            src="https://pcte.edu.in/wp-content/uploads/2025/04/Logo-1-28_4.png"
+            src="https://pcte.edu.in/assets/logo_new-ENJS16dS.png"
             alt="Logo"
             className="w-34 mb-10 mr-7"
           />

@@ -1,21 +1,21 @@
 import React from "react";
-import { FaLocationDot } from "react-icons/fa6";
 
 const InfoItem = ({ icon, label, value }) => (
-  <div className="flex items-center gap-3 py-1 group">
-    
-    <span className="text-red-500 text-lg transition-transform duration-300 group-hover:scale-110">
+  <div className="flex items-center gap-2.5 py-2.5 px-1 group">
+    {/* Icon wrapper */}
+    <div className="w-6 h-6 rounded-md bg-gray-50 border border-gray-100 flex items-center justify-center shrink-0 group-hover:bg-red-50 group-hover:border-red-100 transition-all duration-200">
       {icon}
-    </span>
+    </div>
 
-    <span className="text-gray-800 dark:text-gray-100 text-sm">
-      <strong className="font-semibold text-gray-900 ">
-        {label}:
-      </strong>{" "}
-      <span className="text-gray-600 dark:text-gray-300 group-hover:text-red-500 transition-colors duration-300">
+    {/* Label + Value */}
+    <div className="flex flex-col min-w-0 flex-1">
+      <span className="text-[9.5px] font-bold uppercase tracking-widest text-gray-400 leading-none mb-0.5">
+        {label}
+      </span>
+      <span className="text-[12px] font-semibold text-gray-800 truncate leading-snug">
         {value}
       </span>
-    </span>
+    </div>
   </div>
 );
 

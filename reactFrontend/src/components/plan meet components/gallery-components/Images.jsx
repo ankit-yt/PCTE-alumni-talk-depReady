@@ -1,63 +1,102 @@
-import React from "react";
+import React from "react"
+import { IoCheckmark } from "react-icons/io5"
 
 function Images({ values, setters }) {
-  const { images, imageIds } = values;
-  const { setImageIds } = setters;
+  const { images, imageIds } = values
+  const { setImageIds } = setters
 
-  const toggleSelect = (imageId) => {
-    if (imageIds.includes(imageId)) {
-      setImageIds(imageIds.filter((id) => id !== imageId));
-    } else {
-      setImageIds([...imageIds, imageId]);
-    }
-  };
+  const toggleSelect = imageId => {
+    setImageIds(
+      imageIds.includes(imageId)
+        ? imageIds.filter(id => id !== imageId)
+        : [...imageIds, imageId]
+    )
+  }
+
+  if (!images.length) return (
+    <div className="flex flex-col items-center justify-center py-24 gap-3">
+      <div className="w-9 h-9 rounded-full bg-neutral-100 border border-neutral-200 flex items-center justify-center text-neutral-400">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+          <rect x="3" y="3" width="18" height="18" rx="2"/>
+          <circle cx="8.5" cy="8.5" r="1.5"/>
+          <path d="M21 15l-5-5L5 21"/>
+        </svg>
+      </div>
+      <div className="text-center">
+        <p className="text-[13px] font-semibold text-neutral-700">No photos yet</p>
+        <p className="text-[11.5px] text-neutral-400 mt-0.5">Upload images to fill the gallery</p>
+      </div>
+    </div>
+  )
 
   return (
-    <div className="w-full relative  max-w-6xl px-2 sm:px-4 mt-6 sm:mt-10 ">
-      <div className="columns-2 -w-full sm:columns-3 lg:columns-4 gap-3 sm:gap-6">
-        {images.map((image, index) => {
-          const isSelected = imageIds.includes(image.imageId);
+    <div className="w-full mt-6">
 
+      {/* Selection count bar */}
+      {imageIds.length > 0 && (
+        <div className="flex items-center justify-between mb-4 px-1">
+          <div className="flex items-center gap-2">
+            <span className="font-mono text-[10.5px] text-neutral-400">{imageIds.length} selected</span>
+            <div className="h-3 w-px bg-neutral-200" />
+            <button
+              onClick={() => setImageIds([])}
+              className="text-[10.5px] text-neutral-400 hover:text-red-500 transition-colors"
+            >
+              Clear all
+            </button>
+          </div>
+          <button
+            onClick={() => setImageIds(images.map(img => img.imageId))}
+            className="text-[10.5px] font-medium text-neutral-600 hover:text-neutral-900 transition-colors"
+          >
+            Select all
+          </button>
+        </div>
+      )}
+
+      {/* Masonry grid */}
+      <div className="columns-2 sm:columns-3 lg:columns-4 gap-3">
+        {images.map((image, index) => {
+          const isSelected = imageIds.includes(image.imageId)
           return (
             <div
               key={index}
-              className={`mb-3 break-inside-avoid  group relative overflow-hidden 
-                          rounded-xl shadow-md hover:shadow-xl 
-                          transition-all duration-500 cursor-pointer ${
-                            isSelected ? "ring-2 ring-red-500" : ""
-                          }`}
               onClick={() => toggleSelect(image.imageId)}
+              className={`mb-3 break-inside-avoid relative overflow-hidden rounded-lg cursor-pointer
+                group transition-all duration-200
+                ${isSelected ? 'ring-2 ring-offset-1 ring-neutral-900' : 'hover:ring-1 hover:ring-neutral-300'}`}
             >
               <img
                 src={image.image}
                 alt={`Memory ${index + 1}`}
-                className="w-full rounded-xl object-cover transition-transform duration-500 group-hover:scale-105"
+                className="w-full rounded-lg object-cover transition-transform duration-300 group-hover:scale-[1.02]"
               />
 
-              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent 
-                              opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+              {/* Overlay on hover */}
+              <div className={`absolute inset-0 rounded-lg transition-opacity duration-200
+                ${isSelected ? 'bg-black/20 opacity-100' : 'bg-black/0 group-hover:bg-black/10 opacity-100'}`}
+              />
 
-              {isSelected && (
-                <div className="absolute top-2 right-2 w-6 h-6 sm:w-8 sm:h-8 bg-red-600 text-white 
-                                rounded-full flex items-center justify-center shadow-lg text-xs sm:text-sm">
-                  ✔
-                </div>
-              )}
+              {/* Check mark */}
+              <div className={`absolute top-2 right-2 w-5 h-5 rounded flex items-center justify-center
+                transition-all duration-150
+                ${isSelected
+                  ? 'bg-neutral-900 text-white opacity-100 scale-100'
+                  : 'bg-white/80 text-transparent border border-neutral-300 opacity-0 group-hover:opacity-100 scale-90'
+                }`}>
+                <IoCheckmark size={11} />
+              </div>
 
-              <div className="hidden sm:block absolute bottom-4 left-4 right-4 text-white opacity-0 
-                              group-hover:opacity-100 transform translate-y-6 
-                              group-hover:translate-y-0 transition-all duration-500">
-                <h3 className="text-sm sm:text-base font-bold tracking-wide drop-shadow-lg">
-                  Memory {index + 1}
-                </h3>
-                
+              {/* Index label */}
+              <div className="absolute bottom-1.5 left-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                <span className="text-[9px] font-mono text-white/70">{String(index + 1).padStart(2, '0')}</span>
               </div>
             </div>
-          );
+          )
         })}
       </div>
     </div>
-  );
+  )
 }
 
-export default Images;
+export default Images

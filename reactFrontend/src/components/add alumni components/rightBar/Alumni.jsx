@@ -1,135 +1,171 @@
 import React from 'react'
-import { IoMdArrowRoundBack } from 'react-icons/io';
+import { IoMdArrowRoundBack } from 'react-icons/io'
+import { IoClose } from 'react-icons/io5'
+import InfoItem from './InfoItem'
+import { FaGraduationCap, FaTimeline } from 'react-icons/fa6'
+import { GoBriefcase } from 'react-icons/go'
+import { RiBuilding2Line } from 'react-icons/ri'
+import { MdAlternateEmail } from 'react-icons/md'
+import { ImLinkedin2 } from 'react-icons/im'
+import Timeline from './Timeline'
 
-import { IoClose } from "react-icons/io5";
-import InfoItem from './InfoItem';
-import { FaGraduationCap, FaTimeline } from 'react-icons/fa6';
-import { GoBriefcase } from "react-icons/go";
-import { RiBuilding2Fill, RiBuilding2Line } from "react-icons/ri";
-import { MdAlternateEmail } from 'react-icons/md';
-import { ImLinkedin2 } from "react-icons/im";
-import Timeline from './Timeline';
+function Alumni({ values, setters }) {
+  const {
+    isTimelineOpen, RpEmail, RpName, RpProfile, Rpachievement,
+    Rpbatch, RpcareerTimeline, RpcurrentCompany, RpcurrentRole,
+    RplinkedIn, Rpquote,
+  } = values
+  const { setIsTimelineOpen, setIsRightPanelOpen } = setters
 
-
-
-function Alumni({values , setters}) {
-    const {isTimelineOpen ,RpEmail , RpName , RpProfile , Rpachievement , Rpbatch , RpcareerTimeline , RpcurrentCompany , RpcurrentRole , RplinkedIn , Rpquote } = values
-    const {setIsTimelineOpen , setIsRightPanelOpen} = setters
   return (
     <>
-              {/* Header */}
-              <div className="flex items-center">
-                {isTimelineOpen && (
-                  <IoMdArrowRoundBack
-                    className="text-red-500 text-xl cursor-pointer hover:scale-110 transition"
-                    onClick={() => setIsTimelineOpen(false)}
-                  />
-                )}
-                <IoClose
-                  onClick={() => setIsRightPanelOpen(false)}
-                  className="ml-auto text-red-500 text-xl cursor-pointer hover:rotate-90 transition"
-                />
+      {/* ── Header row ── */}
+      <div className="flex items-center mb-5">
+        {isTimelineOpen && (
+          <button
+            onClick={() => setIsTimelineOpen(false)}
+            className="w-7 h-7 flex items-center justify-center rounded-full border border-gray-200
+                       text-gray-400 hover:text-red-500 hover:border-red-200 hover:bg-red-50 transition-all"
+          >
+            <IoMdArrowRoundBack size={14} />
+          </button>
+        )}
+        <button
+          onClick={() => setIsRightPanelOpen(false)}
+          className="ml-auto w-7 h-7 flex items-center justify-center rounded-full border border-gray-200
+                     text-gray-400 hover:text-red-500 hover:border-red-200 hover:bg-red-50 transition-all"
+        >
+          <IoClose size={14} />
+        </button>
+      </div>
+
+      {/* ── Profile block ── */}
+      <div className="flex flex-col items-center text-center gap-2 pb-5 border-b border-red-50">
+        <div className="relative">
+          {/* Glow ring */}
+          <div className="absolute -inset-1 rounded-full bg-red-100 -z-10 blur-sm opacity-60" />
+          <div className="w-16 h-16 rounded-full border-[3px] border-red-200 overflow-hidden shadow-md">
+            <img
+              src={RpProfile}
+              alt={RpName}
+              className="w-full h-full object-cover object-top"
+            />
+          </div>
+        </div>
+
+        <div>
+          <h1 className="text-sm font-bold text-gray-800 leading-snug mt-1">{RpName}</h1>
+          {Rpquote && (
+            <p className="text-[11px] italic text-gray-400 mt-1 leading-relaxed max-w-[90%] mx-auto line-clamp-2">
+              "{Rpquote}"
+            </p>
+          )}
+        </div>
+      </div>
+
+      {/* ── Body ── */}
+      {!isTimelineOpen ? (
+        <div className="mt-4 flex flex-col gap-1 flex-1 overflow-y-auto no-scrollbar pr-0.5">
+
+          {/* Info rows */}
+          <div className="flex flex-col divide-y divide-gray-50">
+            <InfoItem
+              icon={<FaGraduationCap className="text-indigo-400" size={12} />}
+              label="Batch"
+              value={Rpbatch}
+            />
+            <InfoItem
+              icon={<GoBriefcase className="text-amber-500" size={12} />}
+              label="Current Role"
+              value={RpcurrentRole}
+            />
+            <InfoItem
+              icon={<RiBuilding2Line className="text-green-500" size={12} />}
+              label="Current Company"
+              value={RpcurrentCompany}
+            />
+            <InfoItem
+              icon={<MdAlternateEmail className="text-blue-400" size={13} />}
+              label="Email"
+              value={RpEmail}
+            />
+            {RplinkedIn && (
+              <InfoItem
+                icon={<ImLinkedin2 className="text-sky-500" size={12} />}
+                label="LinkedIn"
+                value={
+                  <a
+                    href={RplinkedIn}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-red-500 font-semibold text-[11.5px] hover:text-red-700 underline underline-offset-2 transition-colors"
+                  >
+                    View Profile
+                  </a>
+                }
+              />
+            )}
+          </div>
+
+          {/* Achievements */}
+          {Rpachievement?.length > 0 && (
+            <div className="mt-3 bg-white border border-red-100/60 rounded-xl p-3.5 shadow-sm">
+              <h2 className="text-[10px] font-bold uppercase tracking-widest text-gray-400 mb-2.5 flex items-center gap-1.5">
+                <span className="w-1 h-1 rounded-full bg-red-400" />
+                Achievements
+              </h2>
+              <div className="flex flex-wrap gap-1.5">
+                {Rpachievement.map((achieve, idx) => (
+                  <span
+                    key={idx}
+                    className="px-2.5 py-0.5 text-[11px] font-semibold rounded-full
+                               bg-red-50 text-red-600 border border-red-100"
+                  >
+                    {achieve}
+                  </span>
+                ))}
               </div>
-    
-              {/* Profile */}
-              <div className="flex flex-col items-center text-center mt-4">
-                <div className="relative">
-                  <img
-                    src={RpProfile}
-                    alt={RpName}
-                    className="w-28 h-28 object-top rounded-full border-4 border-red-500 shadow-lg object-cover"
-                  />
-                  
-                  
-                </div>
-                <h1 className="mt-4 text-xl font-bold text-red-600">{RpName}</h1>
-                <p className="text-sm italic text-gray-800 dark:text-gray-200 opacity-90 max-w-[90%]">
-                  {Rpquote}
-                </p>
-              </div>
-    
-              {/* Content */}
-              {!isTimelineOpen ? (
-                <div className="mt-6 flex flex-col  gap-6 flex-1">
-                  {/* Details */}
-                  <div className="space-y-4">
-                    <InfoItem
-  icon={<FaGraduationCap className="text-indigo-500" />}
-  label="Batch"
-  value={Rpbatch}
-/>
+            </div>
+          )}
 
-<InfoItem
-  icon={<GoBriefcase className="text-amber-600" />}
-  label="Current Role"
-  value={RpcurrentRole}
-/>
+          {/* Career Timeline trigger */}
+          <button
+            onClick={() => setIsTimelineOpen(true)}
+            className="mt-4 w-full flex items-center gap-3 px-4 py-3 rounded-xl
+                       bg-red-50/60 border border-red-100
+                       hover:bg-red-50 hover:border-red-200
+                       transition-all duration-200 group text-left"
+          >
+            <div className="flex flex-col min-w-0 flex-1">
+              <span className="text-[9.5px] font-bold uppercase tracking-widest text-gray-400 mb-0.5">
+                Work History
+              </span>
+              <span className="text-[11.5px] font-semibold text-red-600">
+                Career Timeline
+              </span>
+            </div>
+            <div className="w-8 h-8 rounded-full bg-white border border-red-100
+                            group-hover:border-red-300 group-hover:shadow-md
+                            flex items-center justify-center transition-all duration-200 shrink-0">
+              <FaTimeline className="text-red-400" size={13} />
+            </div>
+          </button>
 
-<InfoItem
-  icon={<RiBuilding2Line className="text-green-600" />}
-  label="Current Company"
-  value={RpcurrentCompany}
-/>
-
-<InfoItem
-  icon={<MdAlternateEmail className="text-blue-500" />}
-  label="Email"
-  value={RpEmail}
-/>
-
-{RplinkedIn && <InfoItem
-  icon={<ImLinkedin2 className="text-sky-600" />}
-  label="LinkedIn"
-  value={
-    <a
-      href={RplinkedIn}
-      target="_blank"
-      className="text-red-500 underline font-medium hover:text-red-700 transition"
-    >
-      View Profile
-    </a>
-  }
-/>}
-
-                  </div>
-    
-                  {Rpachievement.length > 0 && (
-                    <div>
-                    <h2 className="text-sm font-semibold text-red-600 uppercase tracking-wide">
-                      Achievements
-                    </h2>
-                    <div className="flex flex-wrap gap-2 mt-2">
-                      {Rpachievement.map((achieve, idx) => (
-                        <span
-                          key={idx}
-                          className="px-3 py-1 text-xs bg-gradient-to-r from-red-500/90 to-red-400/90 text-white rounded-full shadow-md"
-                        >
-                          {achieve}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                  )}
-    
-                  <button
-  onClick={() => setIsTimelineOpen(true)}
-  className="mt-auto text-center flex justify-center w-full  gap-2 px-3 py-2 
-             rounded-md border border-gray-200 bg-white 
-             text-gray-700 font-medium shadow-sm 
-             hover:border-blue-400 hover:text-blue-900 hover:shadow-md 
-             transition-all duration-200"
->
-  <FaTimeline className="text-blue-900" size={18} />
-  <span className="text-sm">Career Timeline</span>
-</button>
-
-                </div>
-              ) : (
-                <div className=" md:h-[25rem] h-[30rem]  ">
-                  <Timeline careerTimeline={RpcareerTimeline} />
-                </div>
-              )}
-            </>
+        </div>
+      ) : (
+        /* ── Timeline view ── */
+        <div className="mt-4 flex-1 overflow-y-auto no-scrollbar">
+          <div className="mb-3 flex items-center gap-1.5">
+            <span className="w-1 h-1 rounded-full bg-red-400" />
+            <h2 className="text-[10px] font-bold uppercase tracking-widest text-gray-400">
+              Career Timeline
+            </h2>
+            <div className="flex-1 h-px bg-red-50" />
+          </div>
+          <Timeline careerTimeline={RpcareerTimeline} />
+        </div>
+      )}
+    </>
   )
 }
 
