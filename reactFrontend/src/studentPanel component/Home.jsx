@@ -20,26 +20,17 @@ function Home() {
   const locoRef = useRef(null);
 
   // Locomotive Scroll init
-  useEffect(() => {
-    if (!scrollRef.current) return;
+ useEffect(() => {
+  if (!scrollRef.current) return;
 
-    locoRef.current = new LocomotiveScroll({
-      el: scrollRef.current,
-      smooth: true,
-      multiplier: 0.9,          // scroll speed feel
-      class: "is-inview",
-      smartphone: { smooth: false },  // disable on mobile (performance)
-      tablet: { smooth: false },
-    });
+  const scroll = new LocomotiveScroll(); // No config object needed for basic usage
+  locoRef.current = scroll;
 
-    // Refresh on content changes
-    const timeout = setTimeout(() => locoRef.current?.update(), 500);
-
-    return () => {
-      clearTimeout(timeout);
-      locoRef.current?.destroy();
-    };
-  }, [meet]); // re-init when meet data loads (content height changes)
+  return () => {
+    locoRef.current?.destroy();
+    locoRef.current = null;
+  };
+}, []); // ← Only run once, NOT on [meet]
 
   // Data fetching
   useEffect(() => {
@@ -88,7 +79,6 @@ function Home() {
 
   return (
     <div
-      data-scroll-container
       ref={scrollRef}
       style={{ overflow: "hidden" }}   // required by Locomotive
     >

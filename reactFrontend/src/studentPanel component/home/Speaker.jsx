@@ -230,7 +230,7 @@ function Speaker() {
           viewport={{ once: true }}
           className="mt-14 flex justify-center"
         >
-          <motion.buatton
+          <motion.button
             whileHover={{ y: -2, boxShadow: "0 8px 24px rgba(0,0,0,0.10)" }}
             whileTap={{ y: 0 }}
             className="inline-flex items-center gap-2.5 px-7 py-3 rounded-full
@@ -241,7 +241,7 @@ function Speaker() {
             <svg className="w-4 h-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
             </svg>
-          </motion.buatton>
+          </motion.button>
         </motion.div>
 
       </div>
