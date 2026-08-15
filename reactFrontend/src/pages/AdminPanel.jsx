@@ -70,7 +70,7 @@ function AdminPanel() {
         </button>
         <div className="flex items-center gap-2">
           <img
-            src="https://pcte.edu.in/assets/logo_new-ENJS16dS.png"
+            src="https://pcte.edu.in/assets/png/logo_new-ENJS16dS.png"
             alt="Logo"
             className="h-7 w-auto object-contain"
           />
