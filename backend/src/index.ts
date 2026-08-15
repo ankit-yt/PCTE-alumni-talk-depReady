@@ -26,6 +26,7 @@ app.use(
       "https://pcte-alumni-talk-dep-ready.vercel.app",
       "https://pcte-alumni-talk-dep-ready-7smeq2pj4-ankits-projects-0633ce92.vercel.app",
       "http://192.168.29.104:5173"
+      "https://pcte-alumni-talk-five.vercel.app"
       
     ],
     credentials: true
