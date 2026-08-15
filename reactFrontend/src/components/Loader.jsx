@@ -6,7 +6,7 @@ function Loader({progress , statusText}) {
     <div className="w-full h-screen flex flex-col items-center justify-center bg-[#fafafa] text-gray-800">
       {/* Logo */}
       <img
-        src="https://pcte.edu.in/assets/logo_new-ENJS16dS.png"
+        src="https://pcte.edu.in/assets/png/logo_new-ENJS16dS.png"
         alt="PCTE Logo"
         className="w-40 mb-8 mr-8 opacity-90 select-none transition-all duration-500"
       />
