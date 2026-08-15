@@ -189,7 +189,7 @@ function AuthPage() {
           <div className="flex flex-col items-center text-center gap-3">
             <img
               onClick={() => navigate("/")}
-              src="https://pcte.edu.in/assets/logo_new-ENJS16dS.png"
+              src="https://pcte.edu.in/assets/png/logo_new-ENJS16dS.png"
               alt="Logo"
               className="w-24 cursor-pointer transition-all duration-300"
               style={isDark ? { filter: 'brightness(0) invert(1) sepia(1) saturate(2) hue-rotate(310deg)', opacity: 0.9 } : {}}
