@@ -102,7 +102,7 @@ function AdminPanel() {
         {/* Brand */}
         <div className="flex flex-col items-center gap-2 px-5 pt-6 pb-5 border-b border-red-50 shrink-0">
           <img
-            src="https://pcte.edu.in/assets/logo_new-ENJS16dS.png"
+            src="https://pcte.edu.in/assets/png/logo_new-ENJS16dS.png"
             alt="Logo"
             className="h-12 w-auto object-contain"
           />
